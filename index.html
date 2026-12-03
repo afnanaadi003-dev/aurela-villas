@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurelia Sanctuary &amp; Villas — Luxury Resort Booking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            sanctuary: {
+              50: '#f5f7f5',
+              100: '#e6ece6',
+              200: '#cbd8cc',
+              300: '#a3bba6',
+              400: '#749678',
+              500: '#527757',
+              600: '#3f5d44',
+              700: '#344b38',
+              800: '#2c3e30',
+              900: '#253428',
+              950: '#121b14',
+            },
+            sand: {
+              50: '#fbf9f5',
+              100: '#f4efe6',
+              200: '#e8decb',
+              300: '#d8c7a8',
+              400: '#c4aa7e',
+              500: '#b1915e',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(18, 27, 20, 0.08)',
+            card: '0 4px 20px -2px rgba(18, 27, 20, 0.05), 0 1px 3px 0 rgba(18, 27, 20, 0.03)',
+            drawer: '-12px 0 40px -10px rgba(18, 27, 20, 0.18)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle refinements & print styles */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #fbf9f5;
+      color: #18221a;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Custom scrollbar for drawers/modals */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f4efe6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c4aa7e;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #b1915e;
+    }
+
+    /* Smooth drawer & modal reveal */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #receiptPrintArea, #receiptPrintArea * {
+        visibility: visible;
+      }
+      #receiptPrintArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 24px;
+        background: #ffffff;
+        color: #111827;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-sand-50 text-sanctuary-950 antialiased selection:bg-sanctuary-200 selection:text-sanctuary-950">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-sand-50/95 backdrop-blur-md border-b border-sand-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Resort Brand -->
+        <button
+          type="button"
+          onclick="switchView('explore')"
+          class="flex items-center gap-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-sanctuary-500 rounded-xl p-1"
+        >
+          <div class="w-10 h-10 rounded-xl bg-sanctuary-900 text-sand-100 flex items-center justify-center shadow-sm group-hover:bg-sanctuary-800 transition-colors">
+            <!-- Custom Architectural Palm & Wave Emblem SVG -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 21V9" />
+              <path d="M12 9c-3-4-7-4-9-2 3 1 5 2 6 4" />
+              <path d="M12 9c3-4 7-4 9-2-3 1-5 2-6 4" />
+              <path d="M12 9c-1.5-4.5-4.5-6-7-5 2 1.5 3.5 3 4 5" />
+              <path d="M12 9c1.5-4.5 4.5-6 7-5-2 1.5-3.5 3-4 5" />
+              <path d="M3 21c2.5-1.5 5.5-1.5 9 0s6.5 1.5 9 0" />
+            </svg>
+          </div>
+          <div>
+            <span class="block font-display text-lg sm:text-xl font-bold tracking-tight text-sanctuary-950 leading-none">
+              Aurelia Sanctuary &amp; Villas
+            </span>
+            <span class="block text-[11px] uppercase tracking-[0.18em] text-sanctuary-600 font-medium mt-0.5">
+              Private Lagoon &amp; Coast
+            </span>
+          </div>
+        </button>
+
+        <!-- Primary Navigation Tabs -->
+        <nav aria-label="Primary Navigation" class="flex items-center gap-1 sm:gap-2">
+          <button
+            id="nav-explore"
+            type="button"
+            onclick="switchView('explore')"
+            class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sanctuary-500"
+          >
+            <span>Villas &amp; Stays</span>
+          </button>
+
+          <button
+            id="nav-bookings"
+            type="button"
+            onclick="switchView('bookings')"
+            class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-sanctuary-500"
+          >
+            <span>My Bookings</span>
+            <span
+              id="bookingsBadge"
+              class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-semibold bg-sanctuary-900 text-sand-50"
+            >0</span>
+          </button>
+
+          <button
+            id="nav-admin"
+            type="button"
+            onclick="switchView('admin')"
+            class="nav-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-sanctuary-500"
+          >
+            <svg class="w-4 h-4 hidden sm:inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M12 3v18M3 12h18" stroke-linecap="round" />
+              <circle cx="12" cy="12" r="8" />
+            </svg>
+            <span>Host Admin</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: EXPLORE & CATALOG ==================== -->
+    <section id="view-explore" class="pb-20">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden bg-sanctuary-950 text-sand-50">
+        <!-- Layered Architectural & Lagoon SVG Backdrop -->
+        <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+          <div class="absolute inset-0 bg-gradient-to-br from-sanctuary-900 via-sanctuary-950 to-[#0c140e] opacity-95"></div>
+          <svg class="w-full h-full opacity-25" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" fill="none">
+            <circle cx="1160" cy="130" r="240" fill="url(#sunGlow)" />
+            <path d="M0 410C320 350 610 470 960 405C1180 365 1330 385 1440 415V560H0V410Z" fill="#253428" />
+            <path d="M0 455C370 415 710 515 1110 445C1270 418 1375 430 1440 445V560H0V455Z" fill="#344b38" opacity="0.7" />
+            <defs>
+              <radialGradient id="sunGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1160 130) rotate(90) scale(240)">
+                <stop stop-color="#d8c7a8" stop-opacity="0.55" />
+                <stop offset="1" stop-color="#d8c7a8" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28 sm:pt-16 sm:pb-32">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sand-50/10 border border-sand-200/20 text-sand-200 text-xs font-medium tracking-wider uppercase mb-5">
+              <span class="w-1.5 h-1.5 rounded-full bg-sand-300"></span>
+              <span>Coastal &amp; Lagoon Sanctuary</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-sand-50">
+              Unrushed mornings above crystal waters.
+            </h1>
+            <p class="mt-4 sm:mt-5 text-base sm:text-lg text-sand-200/90 max-w-2xl leading-relaxed">
+              Discover private overwater villas, cliffside suites, and lush tropical sanctuaries designed around calm horizons, bespoke wellness rituals, and effortless hospitality.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlapping Search & Availability Bar -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 sm:-mt-20 relative z-20">
+        <form
+          id="searchForm"
+          onsubmit="handleSearchSubmit(event)"
+          class="bg-white rounded-2xl shadow-soft border border-sand-200/90 p-4 sm:p-6"
+        >
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+            <!-- Check-in Date -->
+            <div class="lg:col-span-3">
+              <label for="checkInInput" class="block text-xs font-semibold uppercase tracking-wider text-sanctuary-700 mb-1.5">
+                Check-In Date
+              </label>
+              <input
+                id="checkInInput"
+                type="date"
+                required
+                onchange="handleDateChange()"
+                class="w-full rounded-xl border border-sand-300 bg-sand-50/60 px-3.5 py-2.5 text-sm font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none focus:ring-2 focus:ring-sanctuary-500/20 transition"
+              />
+            </div>
+
+            <!-- Check-out Date -->
+            <div class="lg:col-span-3">
+              <label for="checkOutInput" class="block text-xs font-semibold uppercase tracking-wider text-sanctuary-700 mb-1.5">
+                Check-Out Date
+              </label>
+              <input
+                id="checkOutInput"
+                type="date"
+                required
+                onchange="handleDateChange()"
+                class="w-full rounded-xl border border-sand-300 bg-sand-50/60 px-3.5 py-2.5 text-sm font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none focus:ring-2 focus:ring-sanctuary-500/20 transition"
+              />
+            </div>
+
+            <!-- Guests Selector Popover Trigger -->
+            <div class="lg:col-span-3 relative">
+              <label for="guestSummaryBtn" class="block text-xs font-semibold uppercase tracking-wider text-sanctuary-700 mb-1.5">
+                Guests
+              </label>
+              <button
+                id="guestSummaryBtn"
+                type="button"
+                onclick="toggleGuestPopover(event)"
+                aria-expanded="false"
+                aria-controls="guestPopover"
+                class="w-full rounded-xl border border-sand-300 bg-sand-50/60 hover:bg-white px-3.5 py-2.5 text-left text-sm font-medium text-sanctuary-950 flex items-center justify-between focus:outline-none focus:ring-2 focus:ring-sanctuary-500/20 focus:border-sanctuary-600 transition"
+              >
+                <span id="guestSummaryText">2 Adults, 0 Children</span>
+                <svg class="w-4 h-4 text-sanctuary-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+
+              <!-- Guest Stepper Popover -->
+              <div
+                id="guestPopover"
+                class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-sand-200 p-4 z-30 animate-fade-in"
+              >
+                <div class="flex items-center justify-between py-2 border-b border-sand-100">
+                  <div>
+                    <p class="text-sm font-semibold text-sanctuary-950">Adults</p>
+                    <p class="text-xs text-sanctuary-600">Ages 13 and above</p>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onclick="adjustGuests('adults', -1)"
+                      aria-label="Decrease adults"
+                      class="w-8 h-8 rounded-full border border-sand-300 flex items-center justify-center text-sanctuary-800 hover:bg-sand-100 disabled:opacity-40 transition"
+                    >−</button>
+                    <span id="adultsCountDisplay" class="w-5 text-center text-sm font-semibold">2</span>
+                    <button
+                      type="button"
+                      onclick="adjustGuests('adults', 1)"
+                      aria-label="Increase adults"
+                      class="w-8 h-8 rounded-full border border-sand-300 flex items-center justify-center text-sanctuary-800 hover:bg-sand-100 disabled:opacity-40 transition"
+                    >+</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between py-2.5">
+                  <div>
+                    <p class="text-sm font-semibold text-sanctuary-950">Children</p>
+                    <p class="text-xs text-sanctuary-600">Ages 2 – 12</p>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onclick="adjustGuests('children', -1)"
+                      aria-label="Decrease children"
+                      class="w-8 h-8 rounded-full border border-sand-300 flex items-center justify-center text-sanctuary-800 hover:bg-sand-100 disabled:opacity-40 transition"
+                    >−</button>
+                    <span id="childrenCountDisplay" class="w-5 text-center text-sm font-semibold">0</span>
+                    <button
+                      type="button"
+                      onclick="adjustGuests('children', 1)"
+                      aria-label="Increase children"
+                      class="w-8 h-8 rounded-full border border-sand-300 flex items-center justify-center text-sanctuary-800 hover:bg-sand-100 disabled:opacity-40 transition"
+                    >+</button>
+                  </div>
+                </div>
+
+                <div class="mt-2 pt-2 border-t border-sand-100 flex justify-end">
+                  <button
+                    type="button"
+                    onclick="closeGuestPopover()"
+                    class="px-3 py-1.5 rounded-lg bg-sanctuary-900 text-sand-50 text-xs font-semibold hover:bg-sanctuary-800 transition"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Search / Filter Submit Button -->
+            <div class="lg:col-span-3">
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-sanctuary-800 hover:bg-sanctuary-900 active:scale-[0.99] text-sand-50 font-semibold text-sm py-3 px-5 shadow-sm transition flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-sanctuary-500 focus:ring-offset-2"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+                </svg>
+                <span>Check Availability</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stay Summary & Filter Row -->
+          <div class="mt-4 pt-4 border-t border-sand-100 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div class="flex flex-wrap items-center gap-2 text-sanctuary-700">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-sanctuary-950 bg-sand-100 px-3 py-1 rounded-full">
+                <span id="nightsBadgeText">3 Nights</span>
+              </span>
+              <span id="dateRangeSummary" class="text-sanctuary-600"></span>
+              <span id="dateValidationMsg" class="text-amber-700 font-medium hidden"></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="categoryFilter" class="text-xs font-medium text-sanctuary-600">Category:</label>
+              <select
+                id="categoryFilter"
+                onchange="renderCatalog()"
+                class="rounded-lg border border-sand-300 bg-sand-50 px-2.5 py-1.5 text-xs font-medium text-sanctuary-900 focus:outline-none focus:border-sanctuary-600"
+              >
+                <option value="ALL">All Accommodations</option>
+                <option value="Overwater">Overwater Villas</option>
+                <option value="Cliffside">Cliffside Suites</option>
+                <option value="Garden">Garden Sanctuaries</option>
+                <option value="Lagoon">Lagoon Residences</option>
+              </select>
+
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-sand-50 border border-sand-200/80 text-xs font-medium text-sanctuary-800 hover:bg-sand-100 transition">
+                <input
+                  id="onlyAvailableToggle"
+                  type="checkbox"
+                  checked
+                  onchange="renderCatalog()"
+                  class="rounded border-sand-400 text-sanctuary-700 focus:ring-sanctuary-500"
+                />
+                <span>Available only</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Catalog Header & Room Grid -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-7">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-sanctuary-600">Curated Residences</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-sanctuary-950 mt-1">
+              Villas &amp; Sanctuaries
+            </h2>
+          </div>
+          <p id="catalogCountText" class="text-sm text-sanctuary-600 font-medium"></p>
+        </div>
+
+        <div id="roomCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 gap-7"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: MY BOOKINGS ==================== -->
+    <section id="view-bookings" class="hidden py-10 sm:py-14">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-sanctuary-600">Guest Portal</p>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-sanctuary-950 mt-1">
+              My Reservations
+            </h1>
+            <p class="text-sm text-sanctuary-600 mt-1">
+              Review itinerary details, modify stay dates, print confirmation receipts, or manage bookings.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="switchView('explore')"
+            class="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-800 text-sand-50 text-sm font-semibold px-4 py-2.5 transition"
+          >
+            <span>+ Book Another Stay</span>
+          </button>
+        </div>
+
+        <!-- Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2 mb-6" role="tablist" aria-label="Filter reservations by status">
+          <button
+            type="button"
+            data-booking-filter="ALL"
+            onclick="setBookingFilter('ALL')"
+            class="booking-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+          >All Bookings</button>
+          <button
+            type="button"
+            data-booking-filter="CONFIRMED"
+            onclick="setBookingFilter('CONFIRMED')"
+            class="booking-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+          >Upcoming &amp; Active</button>
+          <button
+            type="button"
+            data-booking-filter="COMPLETED"
+            onclick="setBookingFilter('COMPLETED')"
+            class="booking-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+          >Past Stays</button>
+          <button
+            type="button"
+            data-booking-filter="CANCELLED"
+            onclick="setBookingFilter('CANCELLED')"
+            class="booking-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition"
+          >Cancelled</button>
+        </div>
+
+        <!-- Reservations List Container -->
+        <div id="bookingsListContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HOST ADMIN PANEL ==================== -->
+    <section id="view-admin" class="hidden py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-sanctuary-600">
+              Operations &amp; Inventory
+            </span>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold text-sanctuary-950 mt-1">
+              Host Inventory &amp; Rate Console
+            </h1>
+            <p class="text-sm text-sanctuary-600 mt-1">
+              Add new villa categories, adjust nightly tariffs or inventory counts, monitor revenue metrics, or reset demo data.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="openAddRoomModal()"
+              class="inline-flex items-center gap-2 rounded-xl bg-sanctuary-800 hover:bg-sanctuary-900 text-sand-50 text-sm font-semibold px-4 py-2.5 shadow-sm transition"
+            >
+              <span>+ Add New Room Type</span>
+            </button>
+            <button
+              type="button"
+              onclick="resetDemoData()"
+              class="inline-flex items-center gap-2 rounded-xl border border-sand-300 bg-white hover:bg-sand-100 text-sanctuary-900 text-sm font-semibold px-4 py-2.5 transition"
+            >
+              <span>Reset Demo Data</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div id="adminKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"></div>
+
+        <!-- Inventory & Rate Table -->
+        <div class="bg-white rounded-2xl border border-sand-200 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-sand-100 flex items-center justify-between">
+            <h2 class="font-display text-2xl font-bold text-sanctuary-950">Accommodations &amp; Nightly Rates</h2>
+            <span class="text-xs text-sanctuary-600">Changes save automatically to browser storage</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-sand-200 bg-sand-50/70 text-[11px] font-semibold uppercase tracking-wider text-sanctuary-700">
+                  <th class="py-3.5 px-5">Villa / Suite</th>
+                  <th class="py-3.5 px-4">Category</th>
+                  <th class="py-3.5 px-4">Max Guests</th>
+                  <th class="py-3.5 px-4">Nightly Rate</th>
+                  <th class="py-3.5 px-4">Total Units</th>
+                  <th class="py-3.5 px-4">Active Bookings</th>
+                  <th class="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminRoomsTableBody" class="divide-y divide-sand-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-sanctuary-950 text-sand-200/80 border-t border-sanctuary-800 mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="text-center sm:text-left">
+        <p class="font-display text-lg font-bold text-sand-50">Aurelia Sanctuary &amp; Villas</p>
+        <p class="text-sand-300/70 mt-0.5">Emerald Atoll Cove • Concierge: +1 (800) 555-0194 • reservations@aureliasanctuary.example</p>
+      </div>
+      <div class="text-sand-300/70">
+        Promo code for guests: <span class="font-mono font-semibold text-sand-100 bg-sanctuary-800 px-2 py-0.5 rounded">AURELIA15</span> (15% off stay)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== ROOM DETAILS MODAL ==================== -->
+  <div
+    id="roomDetailsModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detailsModalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sanctuary-950/60 backdrop-blur-xs"
+    onclick="handleBackdropClick(event, closeRoomDetailsModal)"
+  >
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sand-200 animate-fade-in">
+      <div id="roomDetailsContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER BOOKING & CHECKOUT DRAWER ==================== -->
+  <div
+    id="bookingDrawerBackdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+    class="fixed inset-0 z-50 hidden justify-end bg-sanctuary-950/60 backdrop-blur-xs"
+    onclick="handleBackdropClick(event, closeBookingDrawer)"
+  >
+    <aside
+      class="w-full max-w-xl bg-sand-50 h-full overflow-y-auto shadow-drawer flex flex-col justify-between animate-fade-in"
+    >
+      <div>
+        <!-- Drawer Header -->
+        <div class="sticky top-0 z-10 bg-sand-50/95 backdrop-blur-md px-6 py-4 border-b border-sand-200 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-sanctuary-600">Reservation &amp; Checkout</p>
+            <h2 id="drawerTitle" class="font-display text-2xl font-bold text-sanctuary-950">Complete Your Stay</h2>
+          </div>
+          <button
+            type="button"
+            onclick="closeBookingDrawer()"
+            aria-label="Close booking drawer"
+            class="w-9 h-9 rounded-full border border-sand-300 bg-white hover:bg-sand-100 flex items-center justify-center text-sanctuary-800 transition"
+          >✕</button>
+        </div>
+
+        <form id="checkoutForm" onsubmit="handleBookingSubmit(event)" class="p-6 space-y-6">
+          <!-- Selected Room Summary -->
+          <div id="drawerRoomCard" class="rounded-2xl bg-white border border-sand-200 p-4 shadow-xs"></div>
+
+          <!-- Dates & Guests inside Drawer -->
+          <div class="rounded-2xl bg-white border border-sand-200 p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-sanctuary-800">Stay Dates &amp; Guests</h3>
+              <span id="drawerNightsBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sanctuary-100 text-sanctuary-800"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="drawerCheckIn" class="block text-xs font-semibold text-sanctuary-700 mb-1">Check-In</label>
+                <input
+                  id="drawerCheckIn"
+                  type="date"
+                  required
+                  onchange="syncDrawerDatesFromInput()"
+                  class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="drawerCheckOut" class="block text-xs font-semibold text-sanctuary-700 mb-1">Check-Out</label>
+                <input
+                  id="drawerCheckOut"
+                  type="date"
+                  required
+                  onchange="syncDrawerDatesFromInput()"
+                  class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="drawerAdults" class="block text-xs font-semibold text-sanctuary-700 mb-1">Adults</label>
+                <input
+                  id="drawerAdults"
+                  type="number"
+                  min="1"
+                  max="10"
+                  required
+                  onchange="recalculateCheckout()"
+                  class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="drawerChildren" class="block text-xs font-semibold text-sanctuary-700 mb-1">Children</label>
+                <input
+                  id="drawerChildren"
+                  type="number"
+                  min="0"
+                  max="8"
+                  onchange="recalculateCheckout()"
+                  class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <p id="drawerAvailabilityAlert" class="text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 hidden"></p>
+          </div>
+
+          <!-- Bespoke Add-On Experiences -->
+          <div class="rounded-2xl bg-white border border-sand-200 p-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-sanctuary-800 mb-3">Curated Add-On Experiences</h3>
+            <div id="addonsList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Promo Code -->
+          <div class="rounded-2xl bg-white border border-sand-200 p-4">
+            <label for="promoCodeInput" class="block text-xs font-bold uppercase tracking-wider text-sanctuary-800 mb-2">
+              Promo Code
+            </label>
+            <div class="flex gap-2">
+              <input
+                id="promoCodeInput"
+                type="text"
+                placeholder="Try AURELIA15 for 15% off"
+                class="flex-1 rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm uppercase font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+              />
+              <button
+                type="button"
+                onclick="applyPromoCode()"
+                class="px-4 py-2 rounded-xl bg-sand-200 hover:bg-sand-300 text-sanctuary-950 text-xs font-bold uppercase tracking-wider transition"
+              >
+                Apply
+              </button>
+            </div>
+            <p id="promoFeedback" class="text-xs mt-2 hidden"></p>
+          </div>
+
+          <!-- Guest Information -->
+          <div class="rounded-2xl bg-white border border-sand-200 p-4 space-y-3.5">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-sanctuary-800">Primary Guest Details</h3>
+            <div>
+              <label for="guestFullName" class="block text-xs font-semibold text-sanctuary-700 mb-1">Full Name *</label>
+              <input
+                id="guestFullName"
+                type="text"
+                required
+                placeholder="Elena Vance"
+                class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+              />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="guestEmail" class="block text-xs font-semibold text-sanctuary-700 mb-1">Email Address *</label>
+                <input
+                  id="guestEmail"
+                  type="email"
+                  required
+                  placeholder="elena@example.com"
+                  class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="guestPhone" class="block text-xs font-semibold text-sanctuary-700 mb-1">Phone Number *</label>
+                <input
+                  id="guestPhone"
+                  type="tel"
+                  required
+                  placeholder="+1 (555) 234-8910"
+                  class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label for="guestRequests" class="block text-xs font-semibold text-sanctuary-700 mb-1">Special Requests</label>
+              <textarea
+                id="guestRequests"
+                rows="2"
+                placeholder="Airport seaplane transfer, dietary preferences, celebration note..."
+                class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Simulated Payment Authorization -->
+          <div class="rounded-2xl bg-white border border-sand-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-sanctuary-800">Payment Method (Demo)</h3>
+              <span class="text-[11px] font-medium text-sanctuary-600 bg-sand-100 px-2 py-0.5 rounded">No real charge</span>
+            </div>
+            <div>
+              <label for="cardNumberInput" class="block text-xs font-semibold text-sanctuary-700 mb-1">Card Number</label>
+              <input
+                id="cardNumberInput"
+                type="text"
+                value="4242 •••• •••• 4242"
+                required
+                class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm font-mono text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+              />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cardExpiryInput" class="block text-xs font-semibold text-sanctuary-700 mb-1">Expiry</label>
+                <input
+                  id="cardExpiryInput"
+                  type="text"
+                  value="09/29"
+                  required
+                  class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm font-mono text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="cardCvcInput" class="block text-xs font-semibold text-sanctuary-700 mb-1">Security Code</label>
+                <input
+                  id="cardCvcInput"
+                  type="text"
+                  value="842"
+                  required
+                  class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm font-mono text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Itemized Pricing Breakdown -->
+          <div id="pricingBreakdownBox" class="rounded-2xl bg-sanctuary-950 text-sand-50 p-5 space-y-2.5 shadow-md"></div>
+
+          <button
+            id="confirmBookingBtn"
+            type="submit"
+            class="w-full rounded-xl bg-sand-300 hover:bg-sand-200 text-sanctuary-950 font-bold text-sm py-3.5 px-6 shadow-sm transition active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-sand-300"
+          >
+            Confirm &amp; Reserve Stay
+          </button>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== BOOKING CONFIRMATION & RECEIPT MODAL ==================== -->
+  <div
+    id="receiptModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="receiptModalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sanctuary-950/60 backdrop-blur-xs"
+    onclick="handleBackdropClick(event, closeReceiptModal)"
+  >
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sand-200 p-6 sm:p-8 animate-fade-in">
+      <div id="receiptPrintArea"></div>
+      <div class="mt-6 pt-5 border-t border-sand-200 flex flex-wrap items-center justify-end gap-3 no-print">
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center gap-2 rounded-xl border border-sand-300 bg-sand-50 hover:bg-sand-100 text-sanctuary-900 text-xs sm:text-sm font-semibold px-4 py-2.5 transition"
+        >
+          <span>Print / Save Receipt</span>
+        </button>
+        <button
+          type="button"
+          onclick="closeReceiptModalAndOpenBookings()"
+          class="inline-flex items-center gap-2 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-800 text-sand-50 text-xs sm:text-sm font-semibold px-4 py-2.5 transition"
+        >
+          <span>View in My Bookings</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODIFY DATES MODAL ==================== -->
+  <div
+    id="modifyDatesModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modifyModalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sanctuary-950/60 backdrop-blur-xs"
+    onclick="handleBackdropClick(event, closeModifyDatesModal)"
+  >
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-sand-200 p-6 animate-fade-in">
+      <h2 id="modifyModalTitle" class="font-display text-2xl font-bold text-sanctuary-950">Modify Stay Dates</h2>
+      <p id="modifyModalSubtitle" class="text-xs text-sanctuary-600 mt-1"></p>
+
+      <form id="modifyDatesForm" onsubmit="handleModifyDatesSubmit(event)" class="mt-4 space-y-4">
+        <input type="hidden" id="modifyBookingId" />
+        <div>
+          <label for="modifyCheckIn" class="block text-xs font-semibold text-sanctuary-700 mb-1">New Check-In Date</label>
+          <input
+            id="modifyCheckIn"
+            type="date"
+            required
+            class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="modifyCheckOut" class="block text-xs font-semibold text-sanctuary-700 mb-1">New Check-Out Date</label>
+          <input
+            id="modifyCheckOut"
+            type="date"
+            required
+            class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm font-medium text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+          />
+        </div>
+        <p id="modifyErrorMsg" class="text-xs font-medium text-rose-700 hidden"></p>
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            onclick="closeModifyDatesModal()"
+            class="px-4 py-2 rounded-xl border border-sand-300 text-xs sm:text-sm font-semibold text-sanctuary-800 hover:bg-sand-100 transition"
+          >Cancel</button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-sanctuary-900 text-sand-50 text-xs sm:text-sm font-semibold hover:bg-sanctuary-800 transition"
+          >Update Dates &amp; Total</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN ADD / EDIT ROOM MODAL ==================== -->
+  <div
+    id="adminRoomModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="adminRoomModalTitle"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sanctuary-950/60 backdrop-blur-xs"
+    onclick="handleBackdropClick(event, closeAdminRoomModal)"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-sand-200 p-6 animate-fade-in">
+      <h2 id="adminRoomModalTitle" class="font-display text-2xl font-bold text-sanctuary-950">Add Accommodation</h2>
+      <form id="adminRoomForm" onsubmit="handleAdminRoomSubmit(event)" class="mt-4 space-y-3.5">
+        <input type="hidden" id="adminRoomId" />
+
+        <div>
+          <label for="adminRoomName" class="block text-xs font-semibold text-sanctuary-700 mb-1">Villa / Suite Name *</label>
+          <input
+            id="adminRoomName"
+            type="text"
+            required
+            placeholder="Horizon Reef Pool Villa"
+            class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="adminRoomCategory" class="block text-xs font-semibold text-sanctuary-700 mb-1">Category</label>
+            <select
+              id="adminRoomCategory"
+              class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+            >
+              <option value="Overwater">Overwater</option>
+              <option value="Cliffside">Cliffside</option>
+              <option value="Garden">Garden</option>
+              <option value="Lagoon">Lagoon</option>
+            </select>
+          </div>
+          <div>
+            <label for="adminRoomTheme" class="block text-xs font-semibold text-sanctuary-700 mb-1">Visual Palette</label>
+            <select
+              id="adminRoomTheme"
+              class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+            >
+              <option value="lagoon">Lagoon Teal &amp; Warm Sand</option>
+              <option value="cliff">Terracotta Dusk &amp; Sea</option>
+              <option value="garden">Botanical Moss &amp; Ivory</option>
+              <option value="residence">Deep Amber &amp; Emerald</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="adminRoomRate" class="block text-xs font-semibold text-sanctuary-700 mb-1">Rate / Night ($)</label>
+            <input
+              id="adminRoomRate"
+              type="number"
+              min="50"
+              max="25000"
+              required
+              class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm text-sanctuary-950"
+            />
+          </div>
+          <div>
+            <label for="adminRoomAdults" class="block text-xs font-semibold text-sanctuary-700 mb-1">Max Adults</label>
+            <input
+              id="adminRoomAdults"
+              type="number"
+              min="1"
+              max="10"
+              required
+              class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm text-sanctuary-950"
+            />
+          </div>
+          <div>
+            <label for="adminRoomChildren" class="block text-xs font-semibold text-sanctuary-700 mb-1">Max Children</label>
+            <input
+              id="adminRoomChildren"
+              type="number"
+              min="0"
+              max="8"
+              required
+              class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm text-sanctuary-950"
+            />
+          </div>
+          <div>
+            <label for="adminRoomUnits" class="block text-xs font-semibold text-sanctuary-700 mb-1">Total Units</label>
+            <input
+              id="adminRoomUnits"
+              type="number"
+              min="1"
+              max="50"
+              required
+              class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3 py-2 text-sm text-sanctuary-950"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="adminRoomSqft" class="block text-xs font-semibold text-sanctuary-700 mb-1">Interior &amp; Deck Area (sq ft)</label>
+          <input
+            id="adminRoomSqft"
+            type="number"
+            min="250"
+            max="15000"
+            required
+            class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm text-sanctuary-950"
+          />
+        </div>
+
+        <div>
+          <label for="adminRoomDesc" class="block text-xs font-semibold text-sanctuary-700 mb-1">Description *</label>
+          <textarea
+            id="adminRoomDesc"
+            rows="2"
+            required
+            placeholder="Sun-drenched sanctuary featuring a private plunge pool and direct reef access."
+            class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm text-sanctuary-950"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="adminRoomAmenities" class="block text-xs font-semibold text-sanctuary-700 mb-1">Key Amenities (comma-separated)</label>
+          <input
+            id="adminRoomAmenities"
+            type="text"
+            placeholder="Infinity Plunge Pool, Butler Service, Rain Shower, Espresso Bar"
+            class="w-full rounded-xl border border-sand-300 bg-sand-50 px-3.5 py-2 text-sm text-sanctuary-950"
+          />
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-sand-100">
+          <button
+            type="button"
+            onclick="closeAdminRoomModal()"
+            class="px-4 py-2 rounded-xl border border-sand-300 text-xs sm:text-sm font-semibold text-sanctuary-800 hover:bg-sand-100 transition"
+          >Cancel</button>
+          <button
+            type="submit"
+            class="px-5 py-2 rounded-xl bg-sanctuary-900 text-sand-50 text-xs sm:text-sm font-semibold hover:bg-sanctuary-800 transition"
+          >Save Accommodation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div
+    id="toastContainer"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"
+  ></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    /**
+     * Aurelia Sanctuary & Villas — Standalone Resort Booking Engine
+     * Persists rooms and reservations in localStorage with safe fallbacks.
+     */
+
+    const STORAGE_KEYS = {
+      ROOMS: 'aurelia_sanctuary_rooms_v1',
+      BOOKINGS: 'aurelia_sanctuary_bookings_v1',
+    };
+
+    const RESORT_FEES = {
+      nightlyResortFee: 45,
+      taxRate: 0.12, // 12% hospitality & tourism tax
+      promoCodes: {
+        AURELIA15: { discountRate: 0.15, label: '15% Sanctuary Privilege' },
+        SERENITY10: { discountRate: 0.10, label: '10% Early Escape' },
+      },
+    };
+
+    const ADDON_EXPERIENCES = [
+      {
+        id: 'addon-yacht',
+        name: 'Sunset Catamaran & Lagoon Charter',
+        description: 'Private 3-hour golden-hour sail with artisanal tapas & chilled botanical mocktails/wines.',
+        price: 340,
+        perStay: true,
+      },
+      {
+        id: 'addon-spa',
+        name: 'Aurelia Botanical Spa Ritual (90 min)',
+        description: 'Warm volcanic stone massage, aromatic neroli wrap, and hydrotherapy lounge access.',
+        price: 220,
+        perStay: false,
+      },
+      {
+        id: 'addon-chef',
+        name: 'Private Villa Chef Tasting Dinner',
+        description: 'Four-course coastal tasting menu prepared and served on your private terrace.',
+        price: 290,
+        perStay: true,
+      },
+    ];
+
+    // Helper: ISO date string offset by N days from today
+    function isoDateOffset(daysFromToday) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + daysFromToday);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getDefaultRooms() {
+      return [
+        {
+          id: 'room-overwater-pool',
+          name: 'Overwater Pool Villa',
+          category: 'Overwater',
+          theme: 'lagoon',
+          rate: 890,
+          maxAdults: 2,
+          maxChildren: 2,
+          sqft: 1650,
+          totalUnits: 6,
+          tagline: 'Suspended above turquoise shallows with a private infinity plunge pool.',
+          description:
+            'Positioned over calm coral-rimmed waters, each Overwater Pool Villa features floor-to-ceiling teak glass doors, a sunken sundeck with ladder access to the lagoon, a heated freshwater plunge pool, and unobstructed sunset views.',
+          amenities: [
+            'Private Plunge Pool',
+            'Direct Lagoon Ladder',
+            'Sundeck Daybeds',
+            '24h Villa Concierge',
+            'Freestanding Soaking Tub',
+          ],
+        },
+        {
+          id: 'room-cliffside-suite',
+          name: 'Cliffside Ocean Suite',
+          category: 'Cliffside',
+          theme: 'cliff',
+          rate: 740,
+          maxAdults: 2,
+          maxChildren: 1,
+          sqft: 1320,
+          totalUnits: 5,
+          tagline: 'Elevated coastal sanctuary with sweeping ocean breezes and wraparound terrace.',
+          description:
+            'Carved along the dramatic limestone headland, the Cliffside Ocean Suite pairs handcrafted linen interiors with a cantilevered dining terrace, outdoor rain shower, and telescope for stargazing and whale watching.',
+          amenities: [
+            'Wraparound Ocean Terrace',
+            'Outdoor Rain Shower',
+            'King Canopy Bed',
+            'Espresso & Tea Bar',
+            'Complimentary Yoga Mats',
+          ],
+        },
+        {
+          id: 'room-garden-sanctuary',
+          name: 'Tropical Garden Sanctuary',
+          category: 'Garden',
+          theme: 'garden',
+          rate: 560,
+          maxAdults: 2,
+          maxChildren: 2,
+          sqft: 1180,
+          totalUnits: 8,
+          tagline: 'Secluded courtyard retreat surrounded by frangipani, palms, and tranquil water features.',
+          description:
+            'Tucked within lush botanical grounds just steps from the wellness pavilion, the Tropical Garden Sanctuary offers quiet privacy, a walled courtyard garden, an indoor-outdoor lounge, and morning breakfast delivery.',
+          amenities: [
+            'Private Walled Courtyard',
+            'Botanical Bath Garden',
+            'Indoor-Outdoor Lounge',
+            'Daily Breakfast Tray',
+            'High-Speed Fiber Wi-Fi',
+          ],
+        },
+        {
+          id: 'room-lagoon-residence',
+          name: 'Family Lagoon Residence',
+          category: 'Lagoon',
+          theme: 'residence',
+          rate: 1240,
+          maxAdults: 4,
+          maxChildren: 3,
+          sqft: 2450,
+          totalUnits: 4,
+          tagline: 'Expansive two-bedroom beachfront & lagoon residence crafted for families and gatherings.',
+          description:
+            'Designed for unhurried family escapes, this generous two-bedroom residence features a sunlit living pavilion, shaded dining deck, shallow protected lagoon swimming area, and dedicated family activity hosting.',
+          amenities: [
+            'Two En-Suite Bedrooms',
+            'Shaded Dining Pavilion',
+            'Shallow Lagoon Access',
+            'Pantry & Wine Chiller',
+            'Dedicated Host',
+          ],
+        },
+      ];
+    }
+
+    function getDefaultBookings() {
+      return [
+        {
+          id: 'AUR-849210',
+          roomId: 'room-overwater-pool',
+          roomName: 'Overwater Pool Villa',
+          checkIn: isoDateOffset(7),
+          checkOut: isoDateOffset(11),
+          nights: 4,
+          adults: 2,
+          children: 0,
+          guestName: 'Clara Montgomery',
+          guestEmail: 'clara.m@example.com',
+          guestPhone: '+1 (555) 392-1840',
+          specialRequests: 'Late afternoon arrival; quiet end villa if available.',
+          addons: [
+            { id: 'addon-yacht', name: 'Sunset Catamaran & Lagoon Charter', price: 340 },
+          ],
+          promoCode: 'AURELIA15',
+          discountAmount: 534,
+          nightlySubtotal: 3560,
+          addonsSubtotal: 340,
+          resortFeeTotal: 180,
+          taxTotal: 423.6,
+          totalAmount: 3969.6,
+          status: 'CONFIRMED',
+          createdAt: isoDateOffset(-2),
+        },
+        {
+          id: 'AUR-771045',
+          roomId: 'room-garden-sanctuary',
+          roomName: 'Tropical Garden Sanctuary',
+          checkIn: isoDateOffset(-24),
+          checkOut: isoDateOffset(-20),
+          nights: 4,
+          adults: 2,
+          children: 1,
+          guestName: 'Julian Mercer',
+          guestEmail: 'j.mercer@example.com',
+          guestPhone: '+1 (555) 781-0029',
+          specialRequests: 'Extra crib/rollaway setup requested.',
+          addons: [],
+          promoCode: '',
+          discountAmount: 0,
+          nightlySubtotal: 2240,
+          addonsSubtotal: 0,
+          resortFeeTotal: 180,
+          taxTotal: 290.4,
+          totalAmount: 2710.4,
+          status: 'COMPLETED',
+          createdAt: isoDateOffset(-35),
+        },
+      ];
+    }
+
+    // Application State
+    let state = {
+      activeView: 'explore',
+      rooms: [],
+      bookings: [],
+      search: {
+        checkIn: isoDateOffset(3),
+        checkOut: isoDateOffset(6),
+        adults: 2,
+        children: 0,
+      },
+      bookingFilter: 'ALL',
+      checkout: {
+        roomId: null,
+        selectedAddonIds: [],
+        appliedPromo: null,
+      },
+    };
+
+    // Persistence Helpers
+    function loadState() {
+      try {
+        const savedRooms = localStorage.getItem(STORAGE_KEYS.ROOMS);
+        const savedBookings = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
+
+        state.rooms = savedRooms ? JSON.parse(savedRooms) : getDefaultRooms();
+        state.bookings = savedBookings ? JSON.parse(savedBookings) : getDefaultBookings();
+
+        if (!Array.isArray(state.rooms) || state.rooms.length === 0) {
+          state.rooms = getDefaultRooms();
+        }
+        if (!Array.isArray(state.bookings)) {
+          state.bookings = getDefaultBookings();
+        }
+      } catch (err) {
+        console.error('Failed to read from localStorage:', err);
+        state.rooms = getDefaultRooms();
+        state.bookings = getDefaultBookings();
+      }
+    }
+
+    function saveRooms() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(state.rooms));
+      } catch (err) {
+        console.error('Failed to save rooms:', err);
+        showToast('Could not save room data to browser storage.', 'error');
+      }
+    }
+
+    function saveBookings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(state.bookings));
+        updateBookingsBadge();
+      } catch (err) {
+        console.error('Failed to save bookings:', err);
+        showToast('Could not save reservation to browser storage.', 'error');
+      }
+    }
+
+    // Date & Formatting Utilities
+    function parseISODate(isoStr) {
+      if (!isoStr) return null;
+      const parts = isoStr.split('-').map(Number);
+      if (parts.length !== 3) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+    }
+
+    function calculateNights(checkInStr, checkOutStr) {
+      const start = parseISODate(checkInStr);
+      const end = parseISODate(checkOutStr);
+      if (!start || !end) return 0;
+      const diffMs = end.getTime() - start.getTime();
+      const nights = Math.round(diffMs / (1000 * 60 * 60 * 24));
+      return nights > 0 ? nights : 0;
+    }
+
+    function formatDisplayDate(isoStr) {
+      const d = parseISODate(isoStr);
+      if (!d) return '—';
+      return d.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    }
+
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
+      }).format(Number(amount) || 0);
+    }
+
+    function formatExactCurrency(amount) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(Number(amount) || 0);
+    }
+
+    function escapeHTML(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Toast Notification System (replaces native alert/confirm)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const palette =
+        type === 'error'
+          ? 'bg-rose-950 text-rose-50 border-rose-700'
+          : type === 'info'
+          ? 'bg-sanctuary-900 text-sand-50 border-sanctuary-700'
+          : 'bg-sanctuary-950 text-sand-50 border-sand-400/40';
+
+      toast.className = `pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:text-sm font-medium shadow-xl animate-fade-in ${palette}`;
+      toast.innerHTML = `
+        <span>${escapeHTML(message)}</span>
+        <button type="button" aria-label="Dismiss notification" class="opacity-70 hover:opacity-100 text-xs font-bold">✕</button>
+      `;
+      const dismissBtn = toast.querySelector('button');
+      const removeToast = () => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 200);
+      };
+      dismissBtn.addEventListener('click', removeToast);
+      container.appendChild(toast);
+      setTimeout(removeToast, 3800);
+    }
+
+    // View Switching
+    function switchView(viewName) {
+      state.activeView = viewName;
+
+      const views = ['explore', 'bookings', 'admin'];
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (v === viewName) {
+          el.classList.remove('hidden');
+          navBtn.classList.add('bg-sanctuary-900', 'text-sand-50', 'shadow-xs');
+          navBtn.classList.remove('text-sanctuary-700', 'hover:bg-sand-200/70');
+        } else {
+          el.classList.add('hidden');
+          navBtn.classList.remove('bg-sanctuary-900', 'text-sand-50', 'shadow-xs');
+          navBtn.classList.add('text-sanctuary-700', 'hover:bg-sand-200/70');
+        }
+      });
+
+      if (viewName === 'explore') {
+        renderCatalog();
+      } else if (viewName === 'bookings') {
+        renderBookingsList();
+      } else if (viewName === 'admin') {
+        renderAdminPanel();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateBookingsBadge() {
+      const badge = document.getElementById('bookingsBadge');
+      const activeCount = state.bookings.filter((b) => b.status === 'CONFIRMED').length;
+      badge.textContent = activeCount > 0 ? activeCount : state.bookings.length;
+    }
+
+    // ==================== SEARCH & AVAILABILITY ENGINE ====================
+    function initSearchInputs() {
+      const checkInEl = document.getElementById('checkInInput');
+      const checkOutEl = document.getElementById('checkOutInput');
+      const todayISO = isoDateOffset(0);
+
+      checkInEl.min = todayISO;
+      checkOutEl.min = isoDateOffset(1);
+      checkInEl.value = state.search.checkIn;
+      checkOutEl.value = state.search.checkOut;
+
+      updateGuestUI();
+      syncSearchSummary();
+    }
+
+    function handleDateChange() {
+      const checkInEl = document.getElementById('checkInInput');
+      const checkOutEl = document.getElementById('checkOutInput');
+      const msgEl = document.getElementById('dateValidationMsg');
+
+      if (checkInEl.value) {
+        const minOut = parseISODate(checkInEl.value);
+        minOut.setDate(minOut.getDate() + 1);
+        checkOutEl.min = minOut.toISOString().slice(0, 10);
+
+        if (checkOutEl.value && checkOutEl.value <= checkInEl.value) {
+          checkOutEl.value = minOut.toISOString().slice(0, 10);
+        }
+      }
+
+      const nights = calculateNights(checkInEl.value, checkOutEl.value);
+      if (nights < 1) {
+        msgEl.textContent = 'Check-out must be at least 1 night after check-in.';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      msgEl.classList.add('hidden');
+      state.search.checkIn = checkInEl.value;
+      state.search.checkOut = checkOutEl.value;
+      syncSearchSummary();
+      renderCatalog();
+    }
+
+    function syncSearchSummary() {
+      const nights = calculateNights(state.search.checkIn, state.search.checkOut);
+      const nightsBadge = document.getElementById('nightsBadgeText');
+      const summaryEl = document.getElementById('dateRangeSummary');
+
+      nightsBadge.textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'}`;
+      summaryEl.textContent = `${formatDisplayDate(state.search.checkIn)} → ${formatDisplayDate(state.search.checkOut)}`;
+    }
+
+    function handleSearchSubmit(event) {
+      event.preventDefault();
+      handleDateChange();
+      closeGuestPopover();
+      const nights = calculateNights(state.search.checkIn, state.search.checkOut);
+      if (nights < 1) return;
+      showToast(`Showing availability for ${nights} ${nights === 1 ? 'night' : 'nights'}.`, 'info');
+    }
+
+    // Guest Popover & Steppers
+    function toggleGuestPopover(event) {
+      event.stopPropagation();
+      const popover = document.getElementById('guestPopover');
+      const btn = document.getElementById('guestSummaryBtn');
+      const isHidden = popover.classList.contains('hidden');
+      popover.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+    }
+
+    function closeGuestPopover() {
+      const popover = document.getElementById('guestPopover');
+      const btn = document.getElementById('guestSummaryBtn');
+      if (popover && !popover.classList.contains('hidden')) {
+        popover.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const popover = document.getElementById('guestPopover');
+      const btn = document.getElementById('guestSummaryBtn');
+      if (popover && !popover.classList.contains('hidden')) {
+        if (!popover.contains(e.target) && !btn.contains(e.target)) {
+          closeGuestPopover();
+        }
+      }
+    });
+
+    function adjustGuests(type, delta) {
+      if (type === 'adults') {
+        state.search.adults = Math.min(8, Math.max(1, state.search.adults + delta));
+      } else if (type === 'children') {
+        state.search.children = Math.min(6, Math.max(0, state.search.children + delta));
+      }
+      updateGuestUI();
+      renderCatalog();
+    }
+
+    function updateGuestUI() {
+      document.getElementById('adultsCountDisplay').textContent = state.search.adults;
+      document.getElementById('childrenCountDisplay').textContent = state.search.children;
+      const aLabel = `${state.search.adults} ${state.search.adults === 1 ? 'Adult' : 'Adults'}`;
+      const cLabel = `${state.search.children} ${state.search.children === 1 ? 'Child' : 'Children'}`;
+      document.getElementById('guestSummaryText').textContent = `${aLabel}, ${cLabel}`;
+    }
+
+    /**
+     * Checks date overlap between two stay intervals [startA, endA) and [startB, endB).
+     */
+    function datesOverlap(startA, endA, startB, endB) {
+      return startA < endB && endA > startB;
+    }
+
+    /**
+     * Calculates how many physical units of `room` remain available for [checkIn, checkOut),
+     * optionally excluding a bookingId (used when modifying an existing reservation).
+     */
+    function getAvailableUnits(room, checkInStr, checkOutStr, excludeBookingId = null) {
+      const overlappingCount = state.bookings.filter((b) => {
+        if (b.id === excludeBookingId) return false;
+        if (b.status === 'CANCELLED') return false;
+        if (b.roomId !== room.id) return false;
+        return datesOverlap(checkInStr, checkOutStr, b.checkIn, b.checkOut);
+      }).length;
+
+      return Math.max(0, Number(room.totalUnits || 0) - overlappingCount);
+    }
+
+    // ==================== VISUAL ARTWORK GENERATOR FOR ROOMS ====================
+    function renderRoomArtwork(theme, labelText, heightClass = 'h-56') {
+      const palettes = {
+        lagoon: {
+          bgStart: '#14494b',
+          bgEnd: '#2e7d7b',
+          accent: '#e8decb',
+          secondary: '#8fd3ce',
+          tag: 'LAGOON HORIZON',
+        },
+        cliff: {
+          bgStart: '#4a2c24',
+          bgEnd: '#9c5a44',
+          accent: '#f4efe6',
+          secondary: '#eab69f',
+          tag: 'COASTAL CLIFF',
+        },
+        garden: {
+          bgStart: '#233d2b',
+          bgEnd: '#4c7356',
+          accent: '#fbf9f5',
+          secondary: '#b7d4be',
+          tag: 'BOTANICAL GROVE',
+        },
+        residence: {
+          bgStart: '#3d2e1b',
+          bgEnd: '#876335',
+          accent: '#fbf9f5',
+          secondary: '#e5cb9c',
+          tag: 'PRIVATE RESIDENCE',
+        },
+      };
+
+      const p = palettes[theme] || palettes.lagoon;
+      const gradId = `grad-${theme}-${Math.random().toString(36).slice(2, 7)}`;
+
+      return `
+        <div class="relative ${heightClass} w-full overflow-hidden select-none" style="background: linear-gradient(135deg, ${p.bgStart} 0%, ${p.bgEnd} 100%);">
+          <svg class="w-full h-full" viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${p.accent}" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="${p.secondary}" stop-opacity="0.04" />
+              </linearGradient>
+            </defs>
+            <!-- Architectural Horizon & Sun Ring -->
+            <circle cx="490" cy="95" r="78" fill="${p.accent}" opacity="0.14" />
+            <circle cx="490" cy="95" r="46" stroke="${p.accent}" stroke-opacity="0.35" stroke-width="1.25" />
+            <!-- Villa Roofline Silhouette -->
+            <path d="M70 190L215 118L360 190" stroke="${p.accent}" stroke-opacity="0.55" stroke-width="2" />
+            <path d="M105 190V235H325V190" stroke="${p.accent}" stroke-opacity="0.35" stroke-width="1.5" />
+            <!-- Calm Water / Deck Ripples -->
+            <path d="M0 245C140 228 280 262 440 242C530 230 595 236 640 244V320H0V245Z" fill="url(#${gradId})" />
+            <path d="M40 268H230M270 282H490M110 296H340" stroke="${p.accent}" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <div class="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-sanctuary-950/55 backdrop-blur-xs border border-white/15 px-3 py-1 text-[10px] font-semibold tracking-[0.16em] text-sand-100 uppercase">
+            <span>${escapeHTML(p.tag)}</span>
+          </div>
+          <div class="absolute bottom-3.5 right-3.5 rounded-lg bg-sanctuary-950/55 backdrop-blur-xs border border-white/15 px-2.5 py-1 text-[11px] font-medium text-sand-100">
+            ${escapeHTML(labelText)}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== CATALOG RENDERING ====================
+    function renderCatalog() {
+      const grid = document.getElementById('roomCatalogGrid');
+      const countText = document.getElementById('catalogCountText');
+      const categoryFilter = document.getElementById('categoryFilter').value;
+      const onlyAvailable = document.getElementById('onlyAvailableToggle').checked;
+
+      const nights = Math.max(1, calculateNights(state.search.checkIn, state.search.checkOut));
+
+      const filteredRooms = state.rooms.filter((room) => {
+        if (categoryFilter !== 'ALL' && room.category !== categoryFilter) {
+          return false;
+        }
+        const unitsLeft = getAvailableUnits(room, state.search.checkIn, state.search.checkOut);
+        if (onlyAvailable && unitsLeft <= 0) {
+          return false;
+        }
+        return true;
+      });
+
+      countText.textContent = `Showing ${filteredRooms.length} of ${state.rooms.length} accommodations for ${nights} ${nights === 1 ? 'night' : 'nights'}`;
+
+      if (filteredRooms.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-sand-200 p-10 text-center shadow-card">
+            <p class="font-display text-2xl font-bold text-sanctuary-950">No matching sanctuaries for these filters</p>
+            <p class="text-sm text-sanctuary-600 mt-1.5 max-w-md mx-auto">
+              Try unchecking "Available only", selecting "All Accommodations", or adjusting your check-in and check-out dates.
+            </p>
+            <button
+              type="button"
+              onclick="resetCatalogFilters()"
+              class="mt-4 inline-flex items-center justify-center rounded-xl bg-sanctuary-900 text-sand-50 text-xs font-semibold px-4 py-2.5 hover:bg-sanctuary-800 transition"
+            >
+              Reset Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filteredRooms
+        .map((room) => {
+          const unitsLeft = getAvailableUnits(room, state.search.checkIn, state.search.checkOut);
+          const fitsParty =
+            state.search.adults <= room.maxAdults && state.search.children <= room.maxChildren;
+          const totalGuests = state.search.adults + state.search.children;
+          const totalMaxGuests = room.maxAdults + room.maxChildren;
+          const fitsTotalCapacity = totalGuests <= totalMaxGuests;
+
+          const statusBadge =
+            unitsLeft > 2
+              ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 text-xs font-semibold">
+                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>${unitsLeft} Villas Available
+                 </span>`
+              : unitsLeft > 0
+              ? `<span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 text-xs font-semibold">
+                   <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>Only ${unitsLeft} ${unitsLeft === 1 ? 'Villa' : 'Villas'} Left
+                 </span>`
+              : `<span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 px-3 py-1 text-xs font-semibold">
+                   <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Sold Out for Dates
+                 </span>`;
+
+          const capacityNote =
+            !fitsParty || !fitsTotalCapacity
+              ? `<p class="text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2 mt-3">
+                   Party size (${state.search.adults} adults, ${state.search.children} children) exceeds standard max (${room.maxAdults} adults, ${room.maxChildren} children). You can still request or adjust guests at checkout.
+                 </p>`
+              : '';
+
+          const amenitiesChips = (room.amenities || [])
+            .slice(0, 4)
+            .map(
+              (a) =>
+                `<span class="rounded-lg bg-sand-100 text-sanctuary-800 px-2.5 py-1 text-xs font-medium">${escapeHTML(a)}</span>`
+            )
+            .join('');
+
+          const estimatedStay = room.rate * nights;
+
+          return `
+            <article class="bg-white rounded-3xl border border-sand-200/90 shadow-card hover:shadow-soft transition-all overflow-hidden flex flex-col justify-between">
+              <div>
+                ${renderRoomArtwork(room.theme, `${room.sqft.toLocaleString()} sq ft • Up to ${totalMaxGuests} guests`, 'h-52 sm:h-56')}
+
+                <div class="p-6">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-sanctuary-600">${escapeHTML(room.category)}</span>
+                    ${statusBadge}
+                  </div>
+
+                  <h3 class="font-display text-2xl sm:text-3xl font-bold text-sanctuary-950 leading-tight">
+                    ${escapeHTML(room.name)}
+                  </h3>
+                  <p class="text-sm text-sanctuary-700/90 mt-1.5 leading-relaxed">
+                    ${escapeHTML(room.tagline)}
+                  </p>
+
+                  <!-- Specs Row -->
+                  <div class="mt-4 pt-4 border-t border-sand-100 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-sanctuary-700">
+                    <span><strong>${room.sqft.toLocaleString()}</strong> sq ft</span>
+                    <span>•</span>
+                    <span>Max <strong>${room.maxAdults}</strong> Adults, <strong>${room.maxChildren}</strong> Children</span>
+                  </div>
+
+                  <!-- Amenities -->
+                  <div class="mt-3.5 flex flex-wrap gap-1.5">
+                    ${amenitiesChips}
+                  </div>
+
+                  ${capacityNote}
+                </div>
+              </div>
+
+              <!-- Price & Action Footer -->
+              <div class="px-6 py-4 bg-sand-50/80 border-t border-sand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-baseline gap-1.5">
+                    <span class="text-xl font-bold text-sanctuary-950">${formatCurrency(room.rate)}</span>
+                    <span class="text-xs text-sanctuary-600">/ night</span>
+                  </div>
+                  <p class="text-xs text-sanctuary-600">
+                    ${formatCurrency(estimatedStay)} room total for ${nights} ${nights === 1 ? 'night' : 'nights'} (excl. taxes &amp; fees)
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onclick="openRoomDetailsModal('${escapeHTML(room.id)}')"
+                    class="px-3.5 py-2.5 rounded-xl border border-sand-300 bg-white hover:bg-sand-100 text-sanctuary-900 text-xs sm:text-sm font-semibold transition"
+                  >
+                    View Details
+                  </button>
+                  <button
+                    type="button"
+                    ${unitsLeft <= 0 ? 'disabled' : ''}
+                    onclick="openBookingDrawer('${escapeHTML(room.id)}')"
+                    class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                      unitsLeft > 0
+                        ? 'bg-sanctuary-900 hover:bg-sanctuary-800 text-sand-50 shadow-xs'
+                        : 'bg-sand-200 text-sanctuary-500 cursor-not-allowed'
+                    }"
+                  >
+                    ${unitsLeft > 0 ? 'Select Room' : 'Unavailable'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function resetCatalogFilters() {
+      document.getElementById('categoryFilter').value = 'ALL';
+      document.getElementById('onlyAvailableToggle').checked = false;
+      renderCatalog();
+    }
+
+    // ==================== ROOM DETAILS MODAL ====================
+    function openRoomDetailsModal(roomId) {
+      const room = state.rooms.find((r) => r.id === roomId);
+      if (!room) return;
+
+      const unitsLeft = getAvailableUnits(room, state.search.checkIn, state.search.checkOut);
+      const modal = document.getElementById('roomDetailsModal');
+      const content = document.getElementById('roomDetailsContent');
+
+      const amenitiesList = (room.amenities || [])
+        .map(
+          (a) =>
+            `<li class="flex items-center gap-2 text-sm text-sanctuary-800">
+               <span class="w-1.5 h-1.5 rounded-full bg-sanctuary-600"></span>
+               <span>${escapeHTML(a)}</span>
+             </li>`
+        )
+        .join('');
+
+      content.innerHTML = `
+        <div class="relative">
+          ${renderRoomArtwork(room.theme, `${room.sqft.toLocaleString()} sq ft`, 'h-64')}
+          <button
+            type="button"
+            onclick="closeRoomDetailsModal()"
+            aria-label="Close details modal"
+            class="absolute top-4 right-4 w-9 h-9 rounded-full bg-sanctuary-950/70 hover:bg-sanctuary-950 text-sand-50 flex items-center justify-center transition"
+          >✕</button>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-[0.18em] text-sanctuary-600">${escapeHTML(room.category)} Sanctuary</span>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full ${
+              unitsLeft > 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+            }">${unitsLeft > 0 ? `${unitsLeft} available for selected dates` : 'Fully booked for selected dates'}</span>
+          </div>
+
+          <h2 id="detailsModalTitle" class="font-display text-3xl sm:text-4xl font-bold text-sanctuary-950 mt-1">
+            ${escapeHTML(room.name)}
+          </h2>
+
+          <div class="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-sanctuary-700 bg-sand-100/80 rounded-2xl p-3.5">
+            <span>Area: ${room.sqft.toLocaleString()} sq ft</span>
+            <span>•</span>
+            <span>Occupancy: Up to ${room.maxAdults} Adults, ${room.maxChildren} Children</span>
+            <span>•</span>
+            <span>Rate: ${formatCurrency(room.rate)} / night</span>
+          </div>
+
+          <p class="mt-5 text-sm sm:text-base text-sanctuary-800 leading-relaxed">
+            ${escapeHTML(room.description)}
+          </p>
+
+          <div class="mt-6">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sanctuary-700 mb-3">Signature Amenities</h3>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${amenitiesList}
+            </ul>
+          </div>
+
+          <div class="mt-8 pt-5 border-t border-sand-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p class="text-xs text-sanctuary-600">Starting from</p>
+              <p class="text-2xl font-bold text-sanctuary-950">${formatCurrency(room.rate)} <span class="text-xs font-normal text-sanctuary-600">/ night</span></p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                onclick="closeRoomDetailsModal()"
+                class="px-4 py-2.5 rounded-xl border border-sand-300 text-sm font-semibold text-sanctuary-800 hover:bg-sand-100 transition"
+              >Close</button>
+              <button
+                type="button"
+                ${unitsLeft <= 0 ? 'disabled' : ''}
+                onclick="closeRoomDetailsModal(); openBookingDrawer('${escapeHTML(room.id)}');"
+                class="px-5 py-2.5 rounded-xl text-sm font-semibold transition ${
+                  unitsLeft > 0
+                    ? 'bg-sanctuary-900 hover:bg-sanctuary-800 text-sand-50'
+                    : 'bg-sand-200 text-sanctuary-500 cursor-not-allowed'
+                }"
+              >${unitsLeft > 0 ? 'Reserve This Villa' : 'Unavailable'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRoomDetailsModal() {
+      const modal = document.getElementById('roomDetailsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==================== BOOKING & CHECKOUT DRAWER ====================
+    function openBookingDrawer(roomId) {
+      const room = state.rooms.find((r) => r.id === roomId);
+      if (!room) return;
+
+      state.checkout.roomId = room.id;
+      state.checkout.selectedAddonIds = [];
+      state.checkout.appliedPromo = null;
+
+      document.getElementById('drawerCheckIn').value = state.search.checkIn;
+      document.getElementById('drawerCheckOut').value = state.search.checkOut;
+      document.getElementById('drawerAdults').value = Math.min(state.search.adults, room.maxAdults + room.maxChildren);
+      document.getElementById('drawerChildren').value = state.search.children;
+
+      document.getElementById('promoCodeInput').value = '';
+      const promoFeedback = document.getElementById('promoFeedback');
+      promoFeedback.classList.add('hidden');
+      promoFeedback.textContent = '';
+
+      renderDrawerRoomCard(room);
+      renderAddonsList();
+      recalculateCheckout();
+
+      const backdrop = document.getElementById('bookingDrawerBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeBookingDrawer() {
+      const backdrop = document.getElementById('bookingDrawerBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function renderDrawerRoomCard(room) {
+      const card = document.getElementById('drawerRoomCard');
+      card.innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0">
+            ${renderRoomArtwork(room.theme, room.category, 'h-full')}
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-sanctuary-600">${escapeHTML(room.category)}</span>
+            <h3 class="font-display text-xl font-bold text-sanctuary-950 truncate">${escapeHTML(room.name)}</h3>
+            <p class="text-xs text-sanctuary-600 mt-0.5">
+              ${room.sqft.toLocaleString()} sq ft • Max ${room.maxAdults} Adults, ${room.maxChildren} Children
+            </p>
+            <p class="text-sm font-bold text-sanctuary-900 mt-1">${formatCurrency(room.rate)} <span class="text-xs font-normal text-sanctuary-600">/ night</span></p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAddonsList() {
+      const container = document.getElementById('addonsList');
+      container.innerHTML = ADDON_EXPERIENCES.map((addon) => {
+        const checked = state.checkout.selectedAddonIds.includes(addon.id);
+        return `
+          <label class="flex items-start justify-between gap-3 p-3 rounded-xl border cursor-pointer transition ${
+            checked ? 'border-sanctuary-700 bg-sanctuary-50/90' : 'border-sand-200 hover:bg-sand-50/60'
+          }">
+            <div class="flex items-start gap-2.5">
+              <input
+                type="checkbox"
+                ${checked ? 'checked' : ''}
+                onchange="toggleAddon('${addon.id}')"
+                class="mt-1 rounded border-sand-400 text-sanctuary-800 focus:ring-sanctuary-500"
+              />
+              <div>
+                <p class="text-xs sm:text-sm font-semibold text-sanctuary-950">${escapeHTML(addon.name)}</p>
+                <p class="text-xs text-sanctuary-600 leading-snug mt-0.5">${escapeHTML(addon.description)}</p>
+              </div>
+            </div>
+            <span class="text-xs sm:text-sm font-bold text-sanctuary-900 shrink-0">+${formatCurrency(addon.price)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleAddon(addonId) {
+      const idx = state.checkout.selectedAddonIds.indexOf(addonId);
+      if (idx >= 0) {
+        state.checkout.selectedAddonIds.splice(idx, 1);
+      } else {
+        state.checkout.selectedAddonIds.push(addonId);
+      }
+      renderAddonsList();
+      recalculateCheckout();
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById('promoCodeInput');
+      const feedback = document.getElementById('promoFeedback');
+      const code = input.value.trim().toUpperCase();
+
+      if (!code) {
+        state.checkout.appliedPromo = null;
+        feedback.textContent = 'Enter a promo code such as AURELIA15.';
+        feedback.className = 'text-xs mt-2 text-sanctuary-600';
+        feedback.classList.remove('hidden');
+        recalculateCheckout();
+        return;
+      }
+
+      const promo = RESORT_FEES.promoCodes[code];
+      if (promo) {
+        state.checkout.appliedPromo = { code, ...promo };
+        feedback.textContent = `Applied ${code} — ${promo.label}.`;
+        feedback.className = 'text-xs mt-2 font-semibold text-emerald-700';
+        feedback.classList.remove('hidden');
+      } else {
+        state.checkout.appliedPromo = null;
+        feedback.textContent = `Code "${code}" is not valid. Try AURELIA15 for 15% off.`;
+        feedback.className = 'text-xs mt-2 font-medium text-rose-700';
+        feedback.classList.remove('hidden');
+      }
+      recalculateCheckout();
+    }
+
+    function syncDrawerDatesFromInput() {
+      const ci = document.getElementById('drawerCheckIn').value;
+      const co = document.getElementById('drawerCheckOut').value;
+      if (ci && co && co > ci) {
+        state.search.checkIn = ci;
+        state.search.checkOut = co;
+        document.getElementById('checkInInput').value = ci;
+        document.getElementById('checkOutInput').value = co;
+        syncSearchSummary();
+        renderCatalog();
+      }
+      recalculateCheckout();
+    }
+
+    function computePricingSummary() {
+      const room = state.rooms.find((r) => r.id === state.checkout.roomId);
+      const ci = document.getElementById('drawerCheckIn').value || state.search.checkIn;
+      const co = document.getElementById('drawerCheckOut').value || state.search.checkOut;
+      const nights = calculateNights(ci, co);
+
+      if (!room || nights < 1) {
+        return {
+          valid: false,
+          nights: 0,
+          nightlySubtotal: 0,
+          addonsSubtotal: 0,
+          discountAmount: 0,
+          resortFeeTotal: 0,
+          taxTotal: 0,
+          totalAmount: 0,
+          selectedAddons: [],
+        };
+      }
+
+      const nightlySubtotal = room.rate * nights;
+      const selectedAddons = ADDON_EXPERIENCES.filter((a) =>
+        state.checkout.selectedAddonIds.includes(a.id)
+      );
+      const addonsSubtotal = selectedAddons.reduce((sum, a) => sum + a.price, 0);
+
+      const discountRate = state.checkout.appliedPromo ? state.checkout.appliedPromo.discountRate : 0;
+      const discountAmount = Number(((nightlySubtotal + addonsSubtotal) * discountRate).toFixed(2));
+      const discountedBase = Math.max(0, nightlySubtotal + addonsSubtotal - discountAmount);
+
+      const resortFeeTotal = Number((RESORT_FEES.nightlyResortFee * nights).toFixed(2));
+      const taxTotal = Number(((discountedBase + resortFeeTotal) * RESORT_FEES.taxRate).toFixed(2));
+      const totalAmount = Number((discountedBase + resortFeeTotal + taxTotal).toFixed(2));
+
+      return {
+        valid: true,
+        nights,
+        nightlySubtotal,
+        addonsSubtotal,
+        discountAmount,
+        resortFeeTotal,
+        taxTotal,
+        totalAmount,
+        selectedAddons,
+      };
+    }
+
+    function recalculateCheckout() {
+      const room = state.rooms.find((r) => r.id === state.checkout.roomId);
+      if (!room) return;
+
+      const ci = document.getElementById('drawerCheckIn').value;
+      const co = document.getElementById('drawerCheckOut').value;
+      const nights = calculateNights(ci, co);
+      const nightsBadge = document.getElementById('drawerNightsBadge');
+      const alertBox = document.getElementById('drawerAvailabilityAlert');
+      const submitBtn = document.getElementById('confirmBookingBtn');
+
+      nightsBadge.textContent = `${nights} ${nights === 1 ? 'Night' : 'Nights'}`;
+
+      let isAvailable = true;
+      if (nights < 1) {
+        isAvailable = false;
+        alertBox.textContent = 'Please select a valid check-out date after your check-in date.';
+        alertBox.classList.remove('hidden');
+      } else {
+        const unitsLeft = getAvailableUnits(room, ci, co);
+        if (unitsLeft <= 0) {
+          isAvailable = false;
+          alertBox.textContent = `No ${room.name} units are available for ${formatDisplayDate(ci)} to ${formatDisplayDate(co)}.`;
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+
+      submitBtn.disabled = !isAvailable;
+      submitBtn.classList.toggle('opacity-50', !isAvailable);
+      submitBtn.classList.toggle('cursor-not-allowed', !isAvailable);
+
+      const pricing = computePricingSummary();
+      const box = document.getElementById('pricingBreakdownBox');
+
+      if (!pricing.valid) {
+        box.innerHTML = `<p class="text-xs text-sand-200">Select valid check-in and check-out dates to view itemized pricing.</p>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-xs sm:text-sm text-sand-200">
+          <span>${formatCurrency(room.rate)} × ${pricing.nights} ${pricing.nights === 1 ? 'night' : 'nights'}</span>
+          <span class="font-medium text-sand-50">${formatExactCurrency(pricing.nightlySubtotal)}</span>
+        </div>
+        ${
+          pricing.addonsSubtotal > 0
+            ? `<div class="flex items-center justify-between text-xs sm:text-sm text-sand-200">
+                 <span>Add-On Experiences (${pricing.selectedAddons.length})</span>
+                 <span class="font-medium text-sand-50">${formatExactCurrency(pricing.addonsSubtotal)}</span>
+               </div>`
+            : ''
+        }
+        ${
+          pricing.discountAmount > 0
+            ? `<div class="flex items-center justify-between text-xs sm:text-sm text-emerald-300">
+                 <span>Promo (${escapeHTML(state.checkout.appliedPromo.code)})</span>
+                 <span class="font-semibold">−${formatExactCurrency(pricing.discountAmount)}</span>
+               </div>`
+            : ''
+        }
+        <div class="flex items-center justify-between text-xs sm:text-sm text-sand-200">
+          <span>Sanctuary Resort Fee (${formatCurrency(RESORT_FEES.nightlyResortFee)} × ${pricing.nights}n)</span>
+          <span class="font-medium text-sand-50">${formatExactCurrency(pricing.resortFeeTotal)}</span>
+        </div>
+        <div class="flex items-center justify-between text-xs sm:text-sm text-sand-200">
+          <span>Hospitality &amp; Tourism Taxes (12%)</span>
+          <span class="font-medium text-sand-50">${formatExactCurrency(pricing.taxTotal)}</span>
+        </div>
+        <div class="pt-2.5 mt-1 border-t border-sand-200/20 flex items-baseline justify-between">
+          <span class="text-sm font-bold uppercase tracking-wider text-sand-100">Total Due</span>
+          <span class="text-2xl font-bold text-sand-50">${formatExactCurrency(pricing.totalAmount)}</span>
+        </div>
+      `;
+    }
+
+    function handleBookingSubmit(event) {
+      event.preventDefault();
+
+      const room = state.rooms.find((r) => r.id === state.checkout.roomId);
+      if (!room) return;
+
+      const checkIn = document.getElementById('drawerCheckIn').value;
+      const checkOut = document.getElementById('drawerCheckOut').value;
+      const adults = Math.max(1, Number(document.getElementById('drawerAdults').value) || 1);
+      const children = Math.max(0, Number(document.getElementById('drawerChildren').value) || 0);
+      const guestName = document.getElementById('guestFullName').value.trim();
+      const guestEmail = document.getElementById('guestEmail').value.trim();
+      const guestPhone = document.getElementById('guestPhone').value.trim();
+      const specialRequests = document.getElementById('guestRequests').value.trim();
+
+      const pricing = computePricingSummary();
+      if (!pricing.valid) {
+        showToast('Please select valid check-in and check-out dates.', 'error');
+        return;
+      }
+
+      const unitsLeft = getAvailableUnits(room, checkIn, checkOut);
+      if (unitsLeft <= 0) {
+        showToast('Sorry, this room just became unavailable for those dates.', 'error');
+        recalculateCheckout();
+        return;
+      }
+
+      if (!guestName || !guestEmail || !guestPhone) {
+        showToast('Please complete all required guest fields.', 'error');
+        return;
+      }
+
+      const refCode = `AUR-${Math.floor(100000 + Math.random() * 900000)}`;
+      const newBooking = {
+        id: refCode,
+        roomId: room.id,
+        roomName: room.name,
+        checkIn,
+        checkOut,
+        nights: pricing.nights,
+        adults,
+        children,
+        guestName,
+        guestEmail,
+        guestPhone,
+        specialRequests,
+        addons: pricing.selectedAddons.map((a) => ({ id: a.id, name: a.name, price: a.price })),
+        promoCode: state.checkout.appliedPromo ? state.checkout.appliedPromo.code : '',
+        discountAmount: pricing.discountAmount,
+        nightlySubtotal: pricing.nightlySubtotal,
+        addonsSubtotal: pricing.addonsSubtotal,
+        resortFeeTotal: pricing.resortFeeTotal,
+        taxTotal: pricing.taxTotal,
+        totalAmount: pricing.totalAmount,
+        status: 'CONFIRMED',
+        createdAt: isoDateOffset(0),
+      };
+
+      state.bookings.unshift(newBooking);
+      saveBookings();
+      renderCatalog();
+      closeBookingDrawer();
+      openReceiptModal(newBooking.id);
+      showToast(`Reservation ${refCode} confirmed!`, 'success');
+    }
+
+    // ==================== RECEIPT & CONFIRMATION MODAL ====================
+    function openReceiptModal(bookingId) {
+      const booking = state.bookings.find((b) => b.id === bookingId);
+      if (!booking) return;
+
+      const area = document.getElementById('receiptPrintArea');
+      const addonsHtml =
+        booking.addons && booking.addons.length > 0
+          ? booking.addons
+              .map(
+                (a) =>
+                  `<div class="flex justify-between text-xs text-sanctuary-700 py-1">
+                     <span>Add-on: ${escapeHTML(a.name)}</span>
+                     <span>${formatExactCurrency(a.price)}</span>
+                   </div>`
+              )
+              .join('')
+          : '';
+
+      const statusBadgeClass =
+        booking.status === 'CONFIRMED'
+          ? 'bg-emerald-100 text-emerald-900'
+          : booking.status === 'COMPLETED'
+          ? 'bg-sand-200 text-sanctuary-900'
+          : 'bg-rose-100 text-rose-900';
+
+      area.innerHTML = `
+        <div class="flex items-start justify-between gap-4 pb-5 border-b border-sand-200">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-sanctuary-600">Aurelia Sanctuary &amp; Villas</span>
+            <h2 id="receiptModalTitle" class="font-display text-3xl font-bold text-sanctuary-950 mt-0.5">
+              Booking Confirmation
+            </h2>
+            <p class="text-xs text-sanctuary-600 mt-1">Reference: <span class="font-mono font-bold text-sanctuary-950">${escapeHTML(booking.id)}</span></p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${statusBadgeClass}">
+            ${escapeHTML(booking.status)}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-5 border-b border-sand-200 text-sm">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-sanctuary-600">Accommodation</p>
+            <p class="font-display text-xl font-bold text-sanctuary-950 mt-0.5">${escapeHTML(booking.roomName)}</p>
+            <p class="text-xs text-sanctuary-700 mt-1">${booking.adults} Adults, ${booking.children} Children</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-sanctuary-600">Stay Schedule</p>
+            <p class="font-semibold text-sanctuary-950 mt-0.5">
+              ${formatDisplayDate(booking.checkIn)} → ${formatDisplayDate(booking.checkOut)}
+            </p>
+            <p class="text-xs text-sanctuary-700 mt-1">${booking.nights} ${booking.nights === 1 ? 'Night' : 'Nights'}</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-sanctuary-600">Guest</p>
+            <p class="font-semibold text-sanctuary-950 mt-0.5">${escapeHTML(booking.guestName)}</p>
+            <p class="text-xs text-sanctuary-700">${escapeHTML(booking.guestEmail)} • ${escapeHTML(booking.guestPhone)}</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-sanctuary-600">Special Requests</p>
+            <p class="text-xs text-sanctuary-700 mt-0.5">${escapeHTML(booking.specialRequests || 'None specified')}</p>
+          </div>
+        </div>
+
+        <div class="pt-4 space-y-1.5 text-xs sm:text-sm">
+          <div class="flex justify-between text-sanctuary-700">
+            <span>Accommodation Subtotal</span>
+            <span>${formatExactCurrency(booking.nightlySubtotal)}</span>
+          </div>
+          ${addonsHtml}
+          ${
+            booking.discountAmount > 0
+              ? `<div class="flex justify-between text-emerald-700 font-medium">
+                   <span>Promo Discount (${escapeHTML(booking.promoCode || 'Promo')})</span>
+                   <span>−${formatExactCurrency(booking.discountAmount)}</span>
+                 </div>`
+              : ''
+          }
+          <div class="flex justify-between text-sanctuary-700">
+            <span>Resort Fee</span>
+            <span>${formatExactCurrency(booking.resortFeeTotal)}</span>
+          </div>
+          <div class="flex justify-between text-sanctuary-700">
+            <span>Taxes</span>
+            <span>${formatExactCurrency(booking.taxTotal)}</span>
+          </div>
+          <div class="pt-3 mt-2 border-t border-sand-200 flex justify-between items-baseline">
+            <span class="font-bold text-sanctuary-950 uppercase tracking-wider text-xs">Total Reservation Amount</span>
+            <span class="font-display text-2xl font-bold text-sanctuary-950">${formatExactCurrency(booking.totalAmount)}</span>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('receiptModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeReceiptModalAndOpenBookings() {
+      closeReceiptModal();
+      switchView('bookings');
+    }
+
+    // ==================== MY BOOKINGS MANAGER ====================
+    function setBookingFilter(filter) {
+      state.bookingFilter = filter;
+      renderBookingsList();
+    }
+
+    function renderBookingsList() {
+      const container = document.getElementById('bookingsListContainer');
+
+      document.querySelectorAll('.booking-filter-btn').forEach((btn) => {
+        const isActive = btn.dataset.bookingFilter === state.bookingFilter;
+        btn.className = `booking-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+          isActive
+            ? 'bg-sanctuary-900 text-sand-50 shadow-xs'
+            : 'bg-white border border-sand-200 text-sanctuary-800 hover:bg-sand-100'
+        }`;
+      });
+
+      const filtered = state.bookings.filter((b) => {
+        if (state.bookingFilter === 'ALL') return true;
+        return b.status === state.bookingFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl border border-sand-200 p-10 text-center shadow-card">
+            <p class="font-display text-2xl font-bold text-sanctuary-950">No reservations in this view</p>
+            <p class="text-sm text-sanctuary-600 mt-1">Explore our villas and suites to plan your next sanctuary stay.</p>
+            <button
+              type="button"
+              onclick="switchView('explore')"
+              class="mt-4 inline-flex items-center gap-2 rounded-xl bg-sanctuary-900 text-sand-50 text-xs font-semibold px-4 py-2.5 hover:bg-sanctuary-800 transition"
+            >Browse Villas</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((b) => {
+          const badgeStyle =
+            b.status === 'CONFIRMED'
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              : b.status === 'COMPLETED'
+              ? 'bg-sand-100 text-sanctuary-700 border-sand-300'
+              : 'bg-rose-50 text-rose-800 border-rose-200';
+
+          const actionButtons =
+            b.status === 'CONFIRMED'
+              ? `<button
+                   type="button"
+                   onclick="openModifyDatesModal('${escapeHTML(b.id)}')"
+                   class="px-3.5 py-2 rounded-xl border border-sand-300 bg-white hover:bg-sand-100 text-xs font-semibold text-sanctuary-900 transition"
+                 >Modify Dates</button>
+                 <button
+                   type="button"
+                   onclick="cancelBooking('${escapeHTML(b.id)}')"
+                   class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-800 transition"
+                 >Cancel Stay</button>`
+              : '';
+
+          return `
+            <div class="bg-white rounded-2xl border border-sand-200 p-5 sm:p-6 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-mono text-xs font-bold text-sanctuary-900 bg-sand-100 px-2.5 py-1 rounded-lg">${escapeHTML(b.id)}</span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border ${badgeStyle}">
+                    ${escapeHTML(b.status)}
+                  </span>
+                  <span class="text-xs text-sanctuary-600">Guest: <strong class="text-sanctuary-900">${escapeHTML(b.guestName)}</strong></span>
+                </div>
+
+                <h3 class="font-display text-2xl font-bold text-sanctuary-950 pt-0.5">${escapeHTML(b.roomName)}</h3>
+                <p class="text-xs sm:text-sm text-sanctuary-700">
+                  <strong>${formatDisplayDate(b.checkIn)}</strong> → <strong>${formatDisplayDate(b.checkOut)}</strong>
+                  <span class="text-sanctuary-500">(${b.nights} ${b.nights === 1 ? 'night' : 'nights'} • ${b.adults} adults, ${b.children} children)</span>
+                </p>
+                ${
+                  b.addons && b.addons.length > 0
+                    ? `<p class="text-xs text-sanctuary-600">Add-ons: ${b.addons.map((a) => escapeHTML(a.name)).join(', ')}</p>`
+                    : ''
+                }
+              </div>
+
+              <div class="flex flex-wrap sm:flex-nowrap lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 pt-4 lg:pt-0 border-t lg:border-t-0 border-sand-100">
+                <div class="lg:text-right">
+                  <p class="text-[11px] uppercase tracking-wider text-sanctuary-600 font-semibold">Total</p>
+                  <p class="text-xl font-bold text-sanctuary-950">${formatExactCurrency(b.totalAmount)}</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="openReceiptModal('${escapeHTML(b.id)}')"
+                    class="px-3.5 py-2 rounded-xl bg-sanctuary-900 hover:bg-sanctuary-800 text-sand-50 text-xs font-semibold transition"
+                  >Receipt</button>
+                  ${actionButtons}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function cancelBooking(bookingId) {
+      const booking = state.bookings.find((b) => b.id === bookingId);
+      if (!booking || booking.status === 'CANCELLED') return;
+
+      booking.status = 'CANCELLED';
+      saveBookings();
+      renderBookingsList();
+      renderCatalog();
+      showToast(`Reservation ${booking.id} has been cancelled and room inventory released.`, 'info');
+    }
+
+    // Modify Dates Modal Logic
+    function openModifyDatesModal(bookingId) {
+      const booking = state.bookings.find((b) => b.id === bookingId);
+      if (!booking) return;
+
+      document.getElementById('modifyBookingId').value = booking.id;
+      document.getElementById('modifyModalSubtitle').textContent = `${booking.roomName} • Ref ${booking.id}`;
+      document.getElementById('modifyCheckIn').value = booking.checkIn;
+      document.getElementById('modifyCheckIn').min = isoDateOffset(0);
+      document.getElementById('modifyCheckOut').value = booking.checkOut;
+      document.getElementById('modifyCheckOut').min = isoDateOffset(1);
+      document.getElementById('modifyErrorMsg').classList.add('hidden');
+
+      const modal = document.getElementById('modifyDatesModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModifyDatesModal() {
+      const modal = document.getElementById('modifyDatesModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleModifyDatesSubmit(event) {
+      event.preventDefault();
+      const bookingId = document.getElementById('modifyBookingId').value;
+      const newCheckIn = document.getElementById('modifyCheckIn').value;
+      const newCheckOut = document.getElementById('modifyCheckOut').value;
+      const errEl = document.getElementById('modifyErrorMsg');
+
+      const booking = state.bookings.find((b) => b.id === bookingId);
+      if (!booking) return;
+
+      const nights = calculateNights(newCheckIn, newCheckOut);
+      if (nights < 1) {
+        errEl.textContent = 'Check-out date must be after check-in date.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const room = state.rooms.find((r) => r.id === booking.roomId);
+      const nightlyRate = room ? room.rate : booking.nightlySubtotal / Math.max(1, booking.nights);
+
+      if (room) {
+        const unitsAvailable = getAvailableUnits(room, newCheckIn, newCheckOut, booking.id);
+        if (unitsAvailable <= 0) {
+          errEl.textContent = `No ${room.name} units available for those new dates.`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      // Recalculate pricing while preserving add-ons and promo rate if previously applied
+      const newNightlySubtotal = Number((nightlyRate * nights).toFixed(2));
+      const addonsSubtotal = Number(booking.addonsSubtotal || 0);
+      const prevRate =
+        booking.discountAmount > 0 && booking.nightlySubtotal + addonsSubtotal > 0
+          ? booking.discountAmount / (booking.nightlySubtotal + addonsSubtotal)
+          : 0;
+
+      const newDiscount = Number(((newNightlySubtotal + addonsSubtotal) * prevRate).toFixed(2));
+      const discountedBase = Math.max(0, newNightlySubtotal + addonsSubtotal - newDiscount);
+      const newResortFee = Number((RESORT_FEES.nightlyResortFee * nights).toFixed(2));
+      const newTax = Number(((discountedBase + newResortFee) * RESORT_FEES.taxRate).toFixed(2));
+      const newTotal = Number((discountedBase + newResortFee + newTax).toFixed(2));
+
+      booking.checkIn = newCheckIn;
+      booking.checkOut = newCheckOut;
+      booking.nights = nights;
+      booking.nightlySubtotal = newNightlySubtotal;
+      booking.discountAmount = newDiscount;
+      booking.resortFeeTotal = newResortFee;
+      booking.taxTotal = newTax;
+      booking.totalAmount = newTotal;
+
+      saveBookings();
+      closeModifyDatesModal();
+      renderBookingsList();
+      renderCatalog();
+      showToast(`Updated dates for ${booking.id} (${nights} nights).`, 'success');
+    }
+
+    // ==================== HOST ADMIN PANEL ====================
+    function renderAdminPanel() {
+      const kpiGrid = document.getElementById('adminKpiGrid');
+      const tbody = document.getElementById('adminRoomsTableBody');
+
+      const totalUnits = state.rooms.reduce((sum, r) => sum + Number(r.totalUnits || 0), 0);
+      const activeBookings = state.bookings.filter((b) => b.status === 'CONFIRMED');
+      const grossRevenue = state.bookings
+        .filter((b) => b.status !== 'CANCELLED')
+        .reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
+      const avgRate =
+        state.rooms.length > 0
+          ? Math.round(state.rooms.reduce((sum, r) => sum + Number(r.rate || 0), 0) / state.rooms.length)
+          : 0;
+
+      kpiGrid.innerHTML = `
+        <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-sanctuary-600">Total Inventory</p>
+          <p class="font-display text-3xl font-bold text-sanctuary-950 mt-1">${totalUnits} <span class="text-base font-sans font-normal text-sanctuary-600">Villas</span></p>
+          <p class="text-xs text-sanctuary-600 mt-1">${state.rooms.length} distinct room types</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-sanctuary-600">Active Reservations</p>
+          <p class="font-display text-3xl font-bold text-sanctuary-950 mt-1">${activeBookings.length}</p>
+          <p class="text-xs text-sanctuary-600 mt-1">${state.bookings.length} total recorded bookings</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-sanctuary-600">Booking Volume</p>
+          <p class="font-display text-3xl font-bold text-sanctuary-950 mt-1">${formatCurrency(grossRevenue)}</p>
+          <p class="text-xs text-sanctuary-600 mt-1">Excludes cancelled stays</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-sand-200 p-5 shadow-card">
+          <p class="text-xs font-semibold uppercase tracking-wider text-sanctuary-600">Avg. Nightly Tariff</p>
+          <p class="font-display text-3xl font-bold text-sanctuary-950 mt-1">${formatCurrency(avgRate)}</p>
+          <p class="text-xs text-sanctuary-600 mt-1">Across all room categories</p>
+        </div>
+      `;
+
+      tbody.innerHTML = state.rooms
+        .map((room) => {
+          const bookingCount = state.bookings.filter(
+            (b) => b.roomId === room.id && b.status !== 'CANCELLED'
+          ).length;
+
+          return `
+            <tr class="hover:bg-sand-50/60 transition">
+              <td class="py-4 px-5">
+                <p class="font-semibold text-sanctuary-950">${escapeHTML(room.name)}</p>
+                <p class="text-xs text-sanctuary-600">${room.sqft.toLocaleString()} sq ft</p>
+              </td>
+              <td class="py-4 px-4">
+                <span class="px-2.5 py-1 rounded-lg bg-sand-100 text-sanctuary-800 text-xs font-medium">${escapeHTML(room.category)}</span>
+              </td>
+              <td class="py-4 px-4 text-xs text-sanctuary-800">
+                ${room.maxAdults}A / ${room.maxChildren}C
+              </td>
+              <td class="py-4 px-4">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs text-sanctuary-600">$</span>
+                  <input
+                    type="number"
+                    min="50"
+                    max="25000"
+                    value="${room.rate}"
+                    aria-label="Nightly rate for ${escapeHTML(room.name)}"
+                    onchange="quickUpdateRoomField('${escapeHTML(room.id)}', 'rate', this.value)"
+                    class="w-24 rounded-lg border border-sand-300 bg-sand-50 px-2.5 py-1.5 text-xs font-semibold text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                  />
+                </div>
+              </td>
+              <td class="py-4 px-4">
+                <input
+                  type="number"
+                  min="1"
+                  max="50"
+                  value="${room.totalUnits}"
+                  aria-label="Total units for ${escapeHTML(room.name)}"
+                  onchange="quickUpdateRoomField('${escapeHTML(room.id)}', 'totalUnits', this.value)"
+                  class="w-20 rounded-lg border border-sand-300 bg-sand-50 px-2.5 py-1.5 text-xs font-semibold text-sanctuary-950 focus:bg-white focus:border-sanctuary-600 focus:outline-none"
+                />
+              </td>
+              <td class="py-4 px-4 text-xs font-medium text-sanctuary-800">${bookingCount}</td>
+              <td class="py-4 px-5 text-right space-x-2 whitespace-nowrap">
+                <button
+                  type="button"
+                  onclick="openEditRoomModal('${escapeHTML(room.id)}')"
+                  class="px-3 py-1.5 rounded-lg border border-sand-300 bg-white hover:bg-sand-100 text-xs font-semibold text-sanctuary-900 transition"
+                >Edit</button>
+                <button
+                  type="button"
+                  onclick="deleteRoom('${escapeHTML(room.id)}')"
+                  class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-800 transition"
+                >Delete</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function quickUpdateRoomField(roomId, field, rawValue) {
+      const room = state.rooms.find((r) => r.id === roomId);
+      if (!room) return;
+      const num = Number(rawValue);
+      if (!Number.isFinite(num) || num < 1) {
+        showToast('Please enter a valid positive number.', 'error');
+        renderAdminPanel();
+        return;
+      }
+      room[field] = Math.round(num);
+      saveRooms();
+      renderCatalog();
+      renderAdminPanel();
+      showToast(`Updated ${room.name}.`, 'success');
+    }
+
+    function openAddRoomModal() {
+      document.getElementById('adminRoomModalTitle').textContent = 'Add New Accommodation';
+      document.getElementById('adminRoomForm').reset();
+      document.getElementById('adminRoomId').value = '';
+      document.getElementById('adminRoomRate').value = '780';
+      document.getElementById('adminRoomAdults').value = '2';
+      document.getElementById('adminRoomChildren').value = '2';
+      document.getElementById('adminRoomUnits').value = '4';
+      document.getElementById('adminRoomSqft').value = '1450';
+
+      const modal = document.getElementById('adminRoomModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditRoomModal(roomId) {
+      const room = state.rooms.find((r) => r.id === roomId);
+      if (!room) return;
+
+      document.getElementById('adminRoomModalTitle').textContent = 'Edit Accommodation';
+      document.getElementById('adminRoomId').value = room.id;
+      document.getElementById('adminRoomName').value = room.name;
+      document.getElementById('adminRoomCategory').value = room.category;
+      document.getElementById('adminRoomTheme').value = room.theme || 'lagoon';
+      document.getElementById('adminRoomRate').value = room.rate;
+      document.getElementById('adminRoomAdults').value = room.maxAdults;
+      document.getElementById('adminRoomChildren').value = room.maxChildren;
+      document.getElementById('adminRoomUnits').value = room.totalUnits;
+      document.getElementById('adminRoomSqft').value = room.sqft;
+      document.getElementById('adminRoomDesc').value = room.description;
+      document.getElementById('adminRoomAmenities').value = (room.amenities || []).join(', ');
+
+      const modal = document.getElementById('adminRoomModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAdminRoomModal() {
+      const modal = document.getElementById('adminRoomModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAdminRoomSubmit(event) {
+      event.preventDefault();
+      const existingId = document.getElementById('adminRoomId').value;
+      const name = document.getElementById('adminRoomName').value.trim();
+      const category = document.getElementById('adminRoomCategory').value;
+      const theme = document.getElementById('adminRoomTheme').value;
+      const rate = Math.max(50, Number(document.getElementById('adminRoomRate').value) || 500);
+      const maxAdults = Math.max(1, Number(document.getElementById('adminRoomAdults').value) || 2);
+      const maxChildren = Math.max(0, Number(document.getElementById('adminRoomChildren').value) || 0);
+      const totalUnits = Math.max(1, Number(document.getElementById('adminRoomUnits').value) || 1);
+      const sqft = Math.max(250, Number(document.getElementById('adminRoomSqft').value) || 1000);
+      const description = document.getElementById('adminRoomDesc').value.trim();
+      const amenities = document
+        .getElementById('adminRoomAmenities')
+        .value.split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      if (!name || !description) {
+        showToast('Please provide a villa name and description.', 'error');
+        return;
+      }
+
+      if (existingId) {
+        const room = state.rooms.find((r) => r.id === existingId);
+        if (room) {
+          room.name = name;
+          room.category = category;
+          room.theme = theme;
+          room.rate = rate;
+          room.maxAdults = maxAdults;
+          room.maxChildren = maxChildren;
+          room.totalUnits = totalUnits;
+          room.sqft = sqft;
+          room.description = description;
+          room.tagline = description.length > 105 ? `${description.slice(0, 102)}...` : description;
+          room.amenities = amenities.length > 0 ? amenities : ['Private Terrace', 'Concierge'];
+        }
+        showToast(`Saved changes to ${name}.`, 'success');
+      } else {
+        const newRoom = {
+          id: `room-${Date.now().toString(36)}`,
+          name,
+          category,
+          theme,
+          rate,
+          maxAdults,
+          maxChildren,
+          sqft,
+          totalUnits,
+          tagline: description.length > 105 ? `${description.slice(0, 102)}...` : description,
+          description,
+          amenities: amenities.length > 0 ? amenities : ['Private Terrace', 'Concierge'],
+        };
+        state.rooms.push(newRoom);
+        showToast(`Added ${name} to resort catalog.`, 'success');
+      }
+
+      saveRooms();
+      closeAdminRoomModal();
+      renderAdminPanel();
+      renderCatalog();
+    }
+
+    function deleteRoom(roomId) {
+      const hasActiveBooking = state.bookings.some(
+        (b) => b.roomId === roomId && b.status === 'CONFIRMED'
+      );
+      if (hasActiveBooking) {
+        showToast('Cannot delete a villa type that has active confirmed reservations.', 'error');
+        return;
+      }
+
+      state.rooms = state.rooms.filter((r) => r.id !== roomId);
+      saveRooms();
+      renderAdminPanel();
+      renderCatalog();
+      showToast('Accommodation removed from catalog.', 'info');
+    }
+
+    function resetDemoData() {
+      state.rooms = getDefaultRooms();
+      state.bookings = getDefaultBookings();
+      saveRooms();
+      saveBookings();
+      renderAdminPanel();
+      renderCatalog();
+      renderBookingsList();
+      showToast('Demo villas and sample reservations restored.', 'success');
+    }
+
+    // Backdrop & Escape Key Helpers
+    function handleBackdropClick(event, closeFn) {
+      if (event.target === event.currentTarget) {
+        closeFn();
+      }
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeGuestPopover();
+        closeRoomDetailsModal();
+        closeBookingDrawer();
+        closeReceiptModal();
+        closeModifyDatesModal();
+        closeAdminRoomModal();
+      }
+    });
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateBookingsBadge();
+      initSearchInputs();
+      switchView('explore');
+    });
+  </script>
+</body>
+</html>
